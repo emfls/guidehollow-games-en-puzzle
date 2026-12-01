@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { games, localeGames, listGames, gamePath, allRoutes, config, titleFor, isIndexable, localeIds,hasGamePage } from '../portal/catalog.mjs';
+import { games, localeGames, listGames, gamePath, allRoutes, config, titleFor, isEditorialIndexEligible, localeIds,hasGamePage } from '../portal/catalog.mjs';
 import { renderPortal } from '../portal/render.mjs';
 
 const partial={id:'unreviewed-title-fixture',title:'Build And Run',locales:['en']};
@@ -28,7 +28,7 @@ const horror=new JSDOM(renderPortal({type:'genre',locale:'ko',genre:'horror',pag
 assert.equal(horror.title,'공포 게임 무료 플레이 | GuideHollow Games','Genre titles should describe the game collection');
 assert.ok(document.querySelector('.guide-links a'),'Home should introduce the authored guides');
 assert.equal(new JSDOM(renderPortal({...entry,page:2,path:'/ko/page/2/'})).window.document.querySelector('.guide-links'),null,'Do not repeat the guide directory on every paginated page');
-const indexed=allRoutes().filter(isIndexable);
+const indexed=allRoutes().filter(isEditorialIndexEligible);
 const graph=new Map(indexed.map(route=>[route.path,[...renderPortal(route).matchAll(/<a\b[^>]*href="(\/[^"?#]*)"/g)].map(match=>match[1])]));
 let reachableGuides=0;
 for(const locale of localeIds){

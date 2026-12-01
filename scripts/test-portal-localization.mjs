@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { games, localeIds, localeGames, titleFor, summaryFor, gamePath, editorial, isIndexable, listGames } from '../portal/catalog.mjs';
+import { config, games, localeIds, localeGames, titleFor, summaryFor, gamePath, editorial, isEditorialIndexEligible, isIndexable, listGames } from '../portal/catalog.mjs';
 
 const file=path=>readFileSync(path,'utf8');
 const byId=new Map(games.map(game=>[game.id,game]));
@@ -116,16 +116,24 @@ for(const locale of ['ko','en']) for(const [id,guide] of Object.entries(reviewed
   assert.equal(rendered?.description,guide.description,'Missing reviewed description: '+locale+'/'+id);
   assert.equal(rendered?.instructions,guide.instructions,'Missing reviewed instructions: '+locale+'/'+id);
   assert.ok(rendered.description.length>=180 && rendered.instructions.length>=150,'Insufficient authored guide: '+locale+'/'+id);
-  assert.ok(isIndexable({type:'game',locale,id,page:1}),'Reviewed game should be index-eligible: '+locale+'/'+id);
+  assert.ok(isEditorialIndexEligible({type:'game',locale,id,page:1}),'Reviewed game should be index-eligible: '+locale+'/'+id);
   const html=file('dist-portal/'+locale+'/play/'+game.slug+'/index.html');
-  assert.doesNotMatch(html,/content="noindex,follow"/,'Complete guide is still blocked: '+locale+'/'+id);
+  if (config.holdSubdomainIndexing) {
+    assert.match(html,/content="noindex,follow"/,'Subdomain indexing hold must emit noindex: '+locale+'/'+id);
+  } else {
+    assert.doesNotMatch(html,/content="noindex,follow"/,'Complete guide is still blocked: '+locale+'/'+id);
+  }
   assert.match(html,/class="launch-languages"><summary>/,'Native languages should be a compact expandable list');
   assert.doesNotMatch(html,/provider-description/,'Reviewed guide should not fall back to unlocalized provider block');
   assert.ok(html.includes(guide.description.split('\n')[0].slice(0,55)),'Guide overview missing from built detail: '+locale+'/'+id);
 }
-assert.ok(isIndexable({type:'genre',locale:'ko',genre:'horror',page:1}), 'Five authored Korean horror guides should make collection eligible');
+assert.ok(isEditorialIndexEligible({type:'genre',locale:'ko',genre:'horror',page:1}), 'Five authored Korean horror guides should make collection eligible');
 const koreanHorrorAfter=file('dist-portal/ko/horror/index.html');
-assert.doesNotMatch(koreanHorrorAfter,/content="noindex,follow"/,'Reviewed Korean horror collection should not be noindex');
+if (config.holdSubdomainIndexing) {
+  assert.match(koreanHorrorAfter,/content="noindex,follow"/,'Subdomain indexing hold must emit noindex on Korean horror collection');
+} else {
+  assert.doesNotMatch(koreanHorrorAfter,/content="noindex,follow"/,'Reviewed Korean horror collection should not be noindex');
+}
 assert.match(koreanHorrorAfter,/class="horror-choice-grid"/,'The guided Korean horror comparison is missing');
 assert.match(koreanHorrorAfter,/어떤 공포 게임부터 해볼까/,'The comparison must explain how to choose');
 assert.ok([...koreanHorrorAfter.matchAll(/<article class="game-card"[^>]*>(.*?)<\/article>/g)].every(match=>match[1].includes('<span class="eyebrow">공포</span>')),'Horror-category cards must show the current genre');

@@ -35,6 +35,7 @@ async function main(){
   const urlList=[...changed,...removed];
   const context={urlCount:urlList.length,changed:changed.length,removed:removed.length,eligiblePageCount:Object.keys(pages).length};
   if(process.argv.includes('--dry-run')){report({...context,status:'dry-run',keyLocation,message:'Local validation only. No network requests, notification or receipt writes.'});return;}
+  if(config.holdSubdomainIndexing){report({...context,status:'unchanged',message:'Subdomain indexing hold is active; IndexNow notifications paused.'});return;}
   if(!config.deploymentReady){report({...context,status:'pending',message:'The unified deployment has not been enabled after its public checks. No requests were sent.'});return;}
   if(!urlList.length){report({...context,status:'unchanged',message:'No eligible page changed since its recorded successful notification.'});return;}
   const buildId=buildFingerprint();let verified=false,reason='Public key and deployment have not been verified.';

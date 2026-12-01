@@ -92,8 +92,8 @@ export const launchLanguageNoticeFor = locale => localizedMetadata.launchLanguag
 export function listGames(entry) {
   return entry.genre ? allCollections.get(entry.genre) : games;
 }
-export function isIndexable(entry) {
-  if (preview || ['search', '404','player'].includes(entry.type) || entry.page > 1) return false;
+export function isEditorialIndexEligible(entry) {
+  if (['search', '404','player'].includes(entry.type) || entry.page > 1) return false;
   if (entry.type === 'game') return Boolean(editorial(byId.get(entry.id), entry.locale));
   if (entry.type === 'genre') {
     const selected = collections.get(entry.locale).get(entry.genre);
@@ -104,6 +104,10 @@ export function isIndexable(entry) {
       && selected.every(game => Boolean(editorial(game, 'ko')));
   }
   return true;
+}
+export function isIndexable(entry) {
+  if (preview || config.holdSubdomainIndexing) return false;
+  return isEditorialIndexEligible(entry);
 }
 export function relatedGames(game, locale, limit=6) {
   const candidates = new Map();

@@ -301,7 +301,11 @@ async function main() {
     check(context,Boolean(selected),'A source-reviewed non-native guide has a dedicated URL');
     const page=openPage(context,selected.path);
     equal(context,page.config.type,'game','The clean URL is a full server-rendered detail page');
-    equal(context,page.document.querySelector('meta[name="robots"]'),null,'Qualified guide is search eligible');
+    if (portalConfig.holdSubdomainIndexing) {
+      equal(context,page.document.querySelector('meta[name="robots"]')?.getAttribute('content'),'noindex,follow','Subdomain indexing hold applies noindex');
+    } else {
+      equal(context,page.document.querySelector('meta[name="robots"]'),null,'Qualified guide is search eligible');
+    }
     check(context,required(page.document,'#game-how-to').textContent.includes('발판'),'Game-specific controls appear without a catalog fetch');
     check(context,!runtimeById.get(selected.id).locales.includes('ko'),'Native game support remains unchanged');
     const schema=Array.from(page.document.querySelectorAll('script[type="application/ld+json"]')).map(node=>JSON.parse(node.textContent));

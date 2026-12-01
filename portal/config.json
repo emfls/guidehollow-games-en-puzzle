@@ -5,5 +5,6 @@
   "minimumGuideCharacters": 80,
   "minimumIndexableCollectionGames": 6,
   "hosting": "cloudflare-pages-free",
-  "deploymentReady": true
+  "deploymentReady": true,
+  "holdSubdomainIndexing": true
 }

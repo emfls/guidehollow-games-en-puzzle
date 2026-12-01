@@ -34,9 +34,9 @@ const sitemapPaths=['sitemaps/global.xml',...localeIds.map(locale=>`sitemaps/${l
 write('sitemaps/global.xml',sitemap(indexable.filter(entry=>entry.type==='selector')));
 for(const locale of localeIds)write(`sitemaps/${locale}.xml`,sitemap(indexable.filter(entry=>entry.type!=='selector'&&entry.locale===locale)));
 write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sitemapPaths.map(path=>`<sitemap><loc>${xml(urlFor(`/${path}`))}</loc></sitemap>`).join('')}</sitemapindex>\n`);
-write('robots.txt',preview?'User-agent: *\nDisallow: /\n':`User-agent: *\nAllow: /\nSitemap: ${config.origin}/sitemap.xml\n`);
+write('robots.txt',preview?'User-agent: *\nDisallow: /\n':config.holdSubdomainIndexing?'User-agent: *\nAllow: /\n':`User-agent: *\nAllow: /\nSitemap: ${config.origin}/sitemap.xml\n`);
 write(`${config.indexNowKey}.txt`,config.indexNowKey);
-write('_headers',`/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n${preview?'  X-Robots-Tag: noindex\n':''}/assets/static/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/catalog/*\n  Cache-Control: public, max-age=300\n/build-info.json\n  Cache-Control: no-cache\n`);
+write('_headers',`/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n${preview?'  X-Robots-Tag: noindex\n':config.holdSubdomainIndexing?'  X-Robots-Tag: noindex, follow\n':''}/assets/static/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/catalog/*\n  Cache-Control: public, max-age=300\n/build-info.json\n  Cache-Control: no-cache\n`);
 write('build-info.json',JSON.stringify({origin:config.origin,buildId:buildFingerprint(),preview,gameCount:games.length,localeCount:localeIds.length,routeCount:routes.length,indexableCount:indexable.length,catalogFetchedAt:provider.snapshot.fetchedAt},null,2)+'\n');
 mkdirSync('release-manifests',{recursive:true});
 writeFileSync('release-manifests/portal-routes.json',JSON.stringify(routes.map(entry=>({...entry,indexable:isIndexable(entry)})))+'\n');

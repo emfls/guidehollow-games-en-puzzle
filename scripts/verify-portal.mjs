@@ -529,7 +529,8 @@ async function verify() {
   if (robots !== null) {
     expect(preview ? /^\s*Disallow:\s*\/\s*$/m.test(robots) : !/^\s*Disallow:\s*\/\s*$/m.test(robots),
       'robots-policy', 'robots.txt', 'Crawl policy differs from preview/production mode.');
-    if (!preview) expect(robots.includes('Sitemap: ' + absolute('/sitemap.xml')), 'robots-sitemap', 'robots.txt', 'Missing the canonical sitemap index URL.');
+    if (!preview && !config.holdSubdomainIndexing) expect(robots.includes('Sitemap: ' + absolute('/sitemap.xml')), 'robots-sitemap', 'robots.txt', 'Missing the canonical sitemap index URL.');
+    if (!preview && config.holdSubdomainIndexing) expect(!robots.includes('Sitemap:'), 'robots-sitemap-hold', 'robots.txt', 'Sitemap directive must be omitted while subdomain indexing hold is active.');
   }
   expect(/^[a-f0-9-]{8,128}$/i.test(config.indexNowKey || ''), 'indexnow-key-format', 'portal/config.json', 'Invalid IndexNow key format.');
   const key = readText(resolve(dist, config.indexNowKey + '.txt'), 'IndexNow key file');
